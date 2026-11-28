@@ -1,0 +1,27 @@
+name: check-lessons
+
+on:
+  pull_request:
+    paths:
+      - "lessons/**"
+
+# No secrets are used. Read-only access only.
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check changed lessons
+        env:
+          AUTHOR: ${{ github.event.pull_request.user.login }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          FILES=$(git diff --name-only "$BASE" "$HEAD" -- 'lessons/')
+          python3 scripts/check_lessons.py "$AUTHOR" $FILES
